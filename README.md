@@ -1,24 +1,41 @@
-# 🤖 Chatbot
+# Arabic Voice Chatbot
 
-A simple and interactive chatbot built with Python, designed to simulate conversation with users. This project uses basic rule-based responses and is great for learning about chatbot development fundamentals.
+A voice assistant that listens to spoken Arabic, answers in a Saudi dialect, and speaks its reply aloud.
 
-## 💬 Features
+![Chatbot demo](chatbot-demo.jpg)
 
-- Interactive chat interface via command line
-- Responds to user questions using predefined rules
-- Easy to modify and expand
-- Written in beginner-friendly Python code
+## How it works
 
-## 🧰 Tech Stack
+| Step | Technology |
+|---|---|
+| Speech to text | [RealtimeSTT](https://github.com/KoljaB/RealtimeSTT) (Whisper, Arabic) |
+| Reply generation | Cohere `command-r7b-arabic` |
+| Text to speech | ElevenLabs `eleven_turbo_v2_5` |
+| Server | Flask + Flask-SocketIO (streams microphone audio from the browser) |
 
-- **Language:** Python 3.x
-- **Interface:** Console / Terminal
-- **Libraries:** No external libraries required (standard Python only)
+## API
 
-## 🚀 Getting Started
+| Endpoint | Description |
+|---|---|
+| `GET /test` | Health check |
+| `POST /chat` | Body `{"message": "..."}` returns `{"text": ..., "audio": <base64 audio>}` |
+| Socket event `audio_chunk` | Streams microphone audio for live transcription |
 
-### 1. Clone the Repository
+## Getting started
+
+Requirements: Python 3.10+, a Cohere API key and an ElevenLabs API key.
 
 ```bash
-git clone https://github.com/itsbaraa/Chatbot.git
-cd Chatbot
+git clone https://github.com/Deemmuhannah/ChatBot.git
+cd ChatBot
+python -m venv .venv
+pip install -r requirements.txt
+cp .env.example .env    # then put your own keys in .env
+python Chatbot.py
+```
+
+The server runs at http://localhost:5000.
+
+## Security
+
+API keys are read from the environment variables `COHERE_API_KEY` and `ELEVENLABS_API_KEY`. Keep them in a local `.env` file, which `.gitignore` keeps out of the repository.

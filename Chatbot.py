@@ -4,9 +4,17 @@ from RealtimeSTT import AudioToTextRecorder
 from flask import Flask, request, jsonify, send_from_directory
 from flask_socketio import SocketIO, emit
 from flask_cors import CORS
+from dotenv import load_dotenv
 import base64
 import io
 import os
+
+# API keys come from environment variables or a local .env file (never committed).
+load_dotenv()
+COHERE_API_KEY = os.environ.get("COHERE_API_KEY")
+ELEVENLABS_API_KEY = os.environ.get("ELEVENLABS_API_KEY")
+if not COHERE_API_KEY or not ELEVENLABS_API_KEY:
+    raise RuntimeError("Set COHERE_API_KEY and ELEVENLABS_API_KEY (see .env.example).")
 
 app = Flask(__name__)
 CORS(app)
@@ -14,8 +22,8 @@ socketio = SocketIO(app, cors_allowed_origins="*")
 
 class VoiceChatbot:
     def __init__(self):
-        self.cohere = cohere.Client("bMr7IkNYvhIArEDPdxdl86EJyT5SRTx93QnxcZZc")  # Replace with your actual Cohere API key
-        self.elevenlabs = ElevenLabs(api_key="sk_a60c33c92339241a391bd9c3f819cce02d349111ac9350ae")  # Replace with your actual ElevenLabs API key
+        self.cohere = cohere.Client(COHERE_API_KEY)
+        self.elevenlabs = ElevenLabs(api_key=ELEVENLABS_API_KEY)
 
     def speak(self, text):
         try:
@@ -167,9 +175,9 @@ def chat():
         
     except Exception as e:
         print(f"Chat error: {e}")
-        return jsonify({'error': f'Internal server error: {str(e)}'}), 500
+        return jsonify({'error': 'Internal server error'}), 500
 
 if __name__ == "__main__":
     # start recorder in background thread
     socketio.start_background_task(recorder_loop)
-    socketio.run(app, debug=True, host='0.0.0.0', port=5000)
+    socketio.run(app, debug=False, host='0.0.0.0', port=5000)

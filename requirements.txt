@@ -1,0 +1,9 @@
+cohere
+elevenlabs
+RealtimeSTT
+flask
+flask-socketio
+flask-cors
+python-dotenv
+numpy
+scipy
